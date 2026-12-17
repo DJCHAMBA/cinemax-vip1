@@ -1,0 +1,58 @@
+{
+  "name": "cinemax-vip-desktop",
+  "version": "1.0.0",
+  "description": "CinéMax VIP — Cine Interactivo 3D para PC",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:mac": "electron-builder --mac dmg",
+    "build:linux": "electron-builder --linux AppImage"
+  },
+  "build": {
+    "appId": "com.cinemax.vip.desktop",
+    "productName": "CineMax VIP",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "salas.cjs",
+      "archive.cjs",
+      "youtube.cjs",
+      "canales.cjs",
+      "music.cjs",
+      "ytmusic.cjs",
+      "navegador.cjs",
+      "telefono.cjs",
+      "juego.cjs",
+      "online.cjs",
+      "package.json",
+      "icon.png",
+      "dist/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.5.0",
+    "ffmpeg-static": "^5.2.0",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "youtube-dl-exec": "^3.0.0"
+  }
+}

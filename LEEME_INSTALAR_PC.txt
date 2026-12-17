@@ -1,0 +1,17 @@
+CINEMAX VIP — PAQUETE COMPLETO PARA PC
+======================================
+
+1) ABRIR COMO APP DE ESCRITORIO AL INSTANTE (SIN INSTALAR NODE.JS):
+   - En Windows: haz doble clic en "Abrir_CineMax_VIP_Windows.bat".
+     Se abrira CineMax VIP en una ventana independiente sin barras del navegador.
+   - En Mac: haz doble clic en "Abrir_CineMax_VIP_Mac.command".
+
+2) GENERAR INSTALADOR .EXE NATIVO DE WINDOWS (ELECTRON):
+   - Requiere Node.js 18+ instalado en tu PC.
+   - Haz doble clic en "Crear_Instalador_EXE_Windows.bat".
+   - El instalador "CineMax VIP Setup.exe" se creara en: electron\release\
+
+3) EJECUTAR DIRECTO EN ELECTRON (SIN INSTALADOR):
+   - Entra a la carpeta electron\ y ejecuta:
+     npm install
+     npm start

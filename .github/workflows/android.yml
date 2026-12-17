@@ -1,0 +1,75 @@
+name: APK Android (CineMax VIP)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependencias
+        run: |
+          npm install --legacy-peer-deps
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Compilar la app (versión celular)
+        run: VITE_MOBILE=1 npx vite build
+
+      - name: Crear proyecto Android
+        run: |
+          npx cap add android
+          # permitir conectarse a la PC por WiFi (http) y pantalla horizontal completa
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' $M
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' $M
+          S=android/app/src/main/res/values/styles.xml
+          sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item><item name="android:windowFullscreen">true</item>#g' $S
+          # ícono de la app
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=${d%%:*}; size=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              if [ -f android/app/src/main/res/mipmap-$dir/$f.png ]; then
+                convert public/pwa-512x512.png -resize ${size}x${size} android/app/src/main/res/mipmap-$dir/$f.png
+              fi
+            done
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../CineMax-VIP.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CineMax-VIP-APK
+          path: CineMax-VIP.apk
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: CineMax VIP para Android (versión ${{ github.run_number }})
+          body: |
+            Descarga **CineMax-VIP.apk** e instálala en tu celular Android.
+            Para el modo online: en tu PC abre CineMax VIP → Online → Crear sala online, y en el celular (mismo WiFi) escribe la IP 192.168.x.x de tu PC.
+          files: CineMax-VIP.apk

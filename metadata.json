@@ -1,0 +1,6 @@
+{
+  "name": "CinéMax VIP — Cine Interactivo 3D",
+  "description": "Juego 3D estilo Cinépolis con pantalla gigante de cine en vivo, butacas interactivas, dulcería VIP y sala inmersiva.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
