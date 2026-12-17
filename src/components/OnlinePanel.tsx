@@ -25,7 +25,7 @@ function locText(loc: string | undefined): string {
 }
 
 /** Botón y panel del modo online (Radmin VPN). */
-export function OnlinePanel({ myLoc }: { myLoc: string }) {
+export function OnlinePanel({ myLoc, alignLeft = false }: { myLoc: string; alignLeft?: boolean }) {
   const snap = useOnline();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(() => saved('cmx-online-nombre', IS_MOBILE ? 'Celular' : 'Jugador'));
@@ -43,7 +43,7 @@ export function OnlinePanel({ myLoc }: { myLoc: string }) {
     'flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors cursor-pointer';
 
   return (
-    <div className="pointer-events-auto absolute right-4 top-4 z-30 flex flex-col items-end gap-2">
+    <div className={`pointer-events-auto absolute top-4 z-30 flex flex-col gap-2 ${alignLeft ? 'left-0 items-start !z-[50]' : 'right-4 items-end'}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -58,7 +58,7 @@ export function OnlinePanel({ myLoc }: { myLoc: string }) {
       </button>
 
       {open && (
-        <div className="w-80 rounded-2xl border border-white/15 bg-[#070E20]/95 p-4 text-left shadow-2xl backdrop-blur">
+        <div className="cmx-sheet max-h-[80dvh] w-80 rounded-2xl border border-white/15 bg-[#070E20]/95 p-4 text-left shadow-2xl backdrop-blur">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 text-sm font-bold text-white">
               <Users className="h-4 w-4 text-[#F5B700]" /> Ver con un compa

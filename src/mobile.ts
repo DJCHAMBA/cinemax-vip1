@@ -22,6 +22,17 @@ export function installMobile() {
     if (typeof input === 'string') return realFetch(remoteUrl(input), init);
     return realFetch(input, init);
   };
+  // botón "atrás" del celular = tecla Esc (cierra menús, el teléfono o te saca de la sala)
+  try {
+    history.pushState({ cmx: 1 }, '');
+    window.addEventListener('popstate', () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Escape', key: 'Escape', bubbles: true }));
+      history.pushState({ cmx: 1 }, '');
+    });
+  } catch {
+    /* sin historial */
+  }
   // pantalla siempre encendida mientras ves algo (si el celular lo permite)
   const wake = async () => {
     try {

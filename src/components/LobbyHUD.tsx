@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Clapperboard, DoorOpen, EyeOff, FolderOpen, Maximize, Minimize, RefreshCw, X } from 'lucide-react';
 import { SalaInfo, VR_SALA } from '../types/cinema';
+import { IS_MOBILE } from '../mobile';
 
 interface LobbyHUDProps {
   salas: SalaInfo[];
@@ -28,7 +29,7 @@ export function LobbyHUD({
   fullscreen,
   onToggleFullscreen,
 }: LobbyHUDProps) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(!IS_MOBILE);
 
   const card =
     'pointer-events-auto rounded-2xl border border-white/10 bg-[#070E20]/90 shadow-2xl backdrop-blur';
@@ -36,8 +37,23 @@ export function LobbyHUD({
     'flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 whitespace-nowrap cursor-pointer';
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-4">
+    <div className={`pointer-events-none absolute inset-0 z-20 flex flex-col justify-between ${IS_MOBILE ? 'p-2' : 'p-4'}`}>
       <div className="flex items-start justify-between gap-3">
+        {IS_MOBILE ? (
+          <div className={`${card} max-w-[46vw] px-3 py-2`}>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#F5B700]">
+              <Clapperboard className="h-3.5 w-3.5" />
+              <span>Lobby · CinéMax VIP</span>
+            </div>
+            <p className="mt-0.5 text-[10px] leading-snug text-slate-400">
+              Camina con la palanca · mira arrastrando el dedo · toca una puerta para entrar
+            </p>
+            <button type="button" onClick={onHideUi} className={`${btn} mt-1.5`}>
+              <EyeOff className="h-3.5 w-3.5" />
+              Ocultar botones
+            </button>
+          </div>
+        ) : (
         <div className={`${card} px-4 py-3`}>
           <div className="flex items-center gap-2 text-sm font-bold text-[#F5B700]">
             <Clapperboard className="h-4 w-4" />
@@ -62,9 +78,10 @@ export function LobbyHUD({
             </button>
           </div>
         </div>
+        )}
 
         {open ? (
-          <div className={`${card} w-80 p-4`}>
+          <div className={`${card} cmx-sheet ${IS_MOBILE ? 'w-72 p-3' : 'w-80 p-4'}`}>
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-white">Cartelera</h2>
               <div className="flex items-center gap-1">
@@ -107,7 +124,7 @@ export function LobbyHUD({
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
-                    <button type="button" onClick={() => openFolder(s.numero)} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer" title={`Abrir carpeta "sala ${s.numero}"`}>
+                    <button type="button" onClick={() => openFolder(s.numero)} className={`${IS_MOBILE ? 'hidden' : ''} rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer`} title={`Abrir carpeta "sala ${s.numero}"`}>
                       <FolderOpen className="h-3.5 w-3.5" />
                     </button>
                     <button type="button" onClick={() => onEnterSala(s.numero)} className={btn}>
@@ -119,7 +136,11 @@ export function LobbyHUD({
               ))}
             </ul>
 
-            {salasAvailable ? (
+            {IS_MOBILE ? (
+              <p className="mt-3 text-[11px] text-sky-300">
+                {salasAvailable ? 'Estas son las salas de tu PC.' : 'Conéctate a tu PC con el botón Online para ver sus salas con tus películas.'}
+              </p>
+            ) : salasAvailable ? (
               <button type="button" onClick={() => openFolder()} className={`${btn} mt-3 w-full justify-center`}>
                 <FolderOpen className="h-3.5 w-3.5 text-[#F5B700]" />
                 Abrir carpeta de salas

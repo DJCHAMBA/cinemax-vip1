@@ -2,6 +2,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react';
 import { browserStore } from '../browserStore';
 import { WALLPAPERS, FRAMES } from './phone/phoneStore';
+import { IS_MOBILE } from '../mobile';
+
+// en el celular de verdad el teléfono del cine se abre como panel a la derecha (sin marco)
+const M = IS_MOBILE;
 import { usePhoneData, ClockApp, CalendarApp, NotesApp, SettingsApp, WeatherApp, PhotosApp, CameraApp, MessagesApp, DialerApp, YouTubeApp } from './phone/apps';
 import { Smartphone } from 'lucide-react';
 import type { VideoSource } from '../types/cinema';
@@ -171,7 +175,7 @@ function DynamicIsland({ music, expanded, onClick }: { music: MusicState; expand
 
 export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: { onChoose: (source: VideoSource) => void; onStop?: () => void; progress?: { current: number; duration: number }; playing: boolean; onTogglePlay: () => void; onSeek?: (time: number) => void; cinemaSound?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [locked, setLocked] = useState(true);
+  const [locked, setLocked] = useState(!M);
   const [unlocking, setUnlocking] = useState(false);
   const [app, setApp] = useState<AppId | null>(null);
   const [closing, setClosing] = useState(false);
@@ -223,7 +227,7 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
   const openPhone = (v: boolean) => {
     setOpen(v);
     if (v) {
-      setLocked(true);
+      setLocked(!M);
       setApp(null);
     }
   };
@@ -236,7 +240,7 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
         event.preventDefault();
         setOpen((value) => {
           if (!value) {
-            setLocked(true);
+            setLocked(!M);
             setApp(null);
           }
           return !value;
@@ -331,24 +335,25 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
         @keyframes ip-open{from{transform:scale(.25);opacity:0;border-radius:60px}to{transform:scale(1);opacity:1}}
         @keyframes ip-close{to{transform:scale(.25);opacity:0;border-radius:60px}}
         @keyframes ip-in{from{transform:translateY(30px) scale(.96);opacity:0}}
+        @keyframes ip-side{from{transform:translateX(100%)}}
         @keyframes ip-home{from{transform:scale(1.08);opacity:.4}}
         @keyframes ip-hint{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-6px);opacity:1}}
         .ip-scroll::-webkit-scrollbar{display:none}.ip-scroll{scrollbar-width:none}
       `}</style>
-      <button onClick={() => openPhone(true)} title="Abrir teléfono (P)" className="fixed bottom-5 right-5 z-30 grid h-12 w-12 place-items-center rounded-full border border-white/20 bg-black/65 text-white shadow-xl backdrop-blur-xl transition hover:scale-105">
+      <button onClick={() => openPhone(true)} title="Abrir teléfono (P)" className={`fixed ${M ? 'right-2 top-14 h-10 w-10' : 'bottom-5 right-5 h-12 w-12'} z-30 grid place-items-center rounded-full border border-white/20 bg-black/65 text-white shadow-xl backdrop-blur-xl transition hover:scale-105`}>
         <Smartphone size={21} />
-        <span className="absolute -bottom-5 text-[10px] text-white/60">P · Teléfono</span>
+        {!M && <span className="absolute -bottom-5 text-[10px] text-white/60">P · Teléfono</span>}
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 transition-[background,backdrop-filter] duration-300"
+          className={`fixed inset-0 z-[60] flex transition-[background,backdrop-filter] duration-300 ${M ? 'items-stretch justify-end' : 'items-center justify-center p-4'}`}
           style={{ background: camera ? 'transparent' : 'rgba(0,0,0,.55)', backdropFilter: camera ? 'none' : 'blur(4px)', visibility: hidden ? 'hidden' : 'visible' }}
           onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
         >
           {/* cuerpo del iPhone 16 Pro: marco de titanio con botones laterales */}
-          <div className="relative" style={{ height: 'min(800px, 94vh)', aspectRatio: '71.5 / 149.6', animation: 'ip-in .35s cubic-bezier(.2,.9,.3,1)' }}>
-            {[
+          <div className="relative" style={M ? { height: '100dvh', width: 'min(400px, 100vw)', animation: 'ip-side .3s cubic-bezier(.2,.9,.3,1)' } : { height: 'min(800px, 94vh)', aspectRatio: '71.5 / 149.6', animation: 'ip-in .35s cubic-bezier(.2,.9,.3,1)' }}>
+            {!M && [
               { side: 'left', top: '17%', h: '4%', t: 'Botón de acción: abre la Cámara', f: () => { setLocked(false); setApp('camera'); } },
               { side: 'left', top: '24.5%', h: '7.5%', t: 'Subir volumen', f: () => musicPlayer.setVolume(musicPlayer.state.volume + 0.1) },
               { side: 'left', top: '33.5%', h: '7.5%', t: 'Bajar volumen', f: () => musicPlayer.setVolume(musicPlayer.state.volume - 0.1) },
@@ -364,19 +369,19 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
                 style={{ [b.side]: -4, top: b.top, height: b.h, borderRadius: b.side === 'left' ? '3px 0 0 3px' : '0 3px 3px 0', background: frame.btn }}
               />
             ))}
-            <section className="relative h-full w-full p-[3px]" style={{ borderRadius: '15.5% / 7.4%', boxShadow: camera ? '0 0 0 1px rgba(0,0,0,.6)' : '0 40px 120px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.6)' }}>
+            <section className={`relative h-full w-full ${M ? 'p-0' : 'p-[3px]'}`} style={{ borderRadius: M ? 0 : '15.5% / 7.4%', boxShadow: camera ? '0 0 0 1px rgba(0,0,0,.6)' : '0 40px 120px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.6)' }}>
               {/* aro de titanio (hueco por dentro para que la Cámara deje ver el cine) */}
               <span
-                className="pointer-events-none absolute inset-0"
+                className={`pointer-events-none absolute inset-0 ${M ? 'hidden' : ''}`}
                 style={{ borderRadius: '15.5% / 7.4%', padding: 3, background: frame.bg, WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude' }}
               />
               {/* bisel negro */}
-              <div className="relative h-full w-full p-[9px]" style={{ borderRadius: '14.6% / 7%', background: camera ? 'transparent' : '#000', boxShadow: camera ? 'inset 0 0 0 9px #000' : undefined }}>
+              <div className={`relative h-full w-full ${M ? 'p-0' : 'p-[9px]'}`} style={{ borderRadius: M ? 0 : '14.6% / 7%', background: camera ? 'transparent' : '#000', boxShadow: camera ? 'inset 0 0 0 9px #000' : undefined }}>
                 {/* pantalla */}
                 <div
                   ref={screenRef}
                   className="relative h-full w-full overflow-hidden text-white"
-                  style={{ borderRadius: '12.4% / 5.9%', fontFamily: '-apple-system,"SF Pro Display","SF Pro Text","Segoe UI Variable Display","Segoe UI",Roboto,sans-serif', fontWeight: data.boldText ? 600 : undefined }}
+                  style={{ borderRadius: M ? 0 : '12.4% / 5.9%', fontFamily: '-apple-system,"SF Pro Display","SF Pro Text","Segoe UI Variable Display","Segoe UI",Roboto,sans-serif', fontWeight: data.boldText ? 600 : undefined }}
                   onKeyDown={keyGuard}
                 >
                   {/* fondo de pantalla */}
@@ -384,7 +389,7 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
                   {!camera && <div className="absolute inset-0 bg-black/15" />}
 
                   <StatusBar time={phoneTime} onExit={app && !locked && app !== 'music' ? goHome : undefined} />
-                  <DynamicIsland music={music} expanded={app !== 'music' && !locked} onClick={() => { if (track) { setLocked(false); setApp('music'); } }} />
+                  {!M && <DynamicIsland music={music} expanded={app !== 'music' && !locked} onClick={() => { if (track) { setLocked(false); setApp('music'); } }} />}
 
                   {/* pantalla de bloqueo */}
                   {locked ? (
@@ -419,9 +424,9 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
                     </div>
                   ) : (
                     /* pantalla de inicio */
-                    <div className="absolute inset-0 flex flex-col px-[22px] pb-[18px] pt-[62px]" style={{ animation: app ? undefined : 'ip-home .35s ease', visibility: app && !closing ? 'hidden' : 'visible' }}>
+                    <div className={`absolute inset-0 flex flex-col ${M ? 'overflow-y-auto px-4 pb-6 pt-[56px]' : 'px-[22px] pb-[18px] pt-[62px]'}`} style={{ animation: app ? undefined : 'ip-home .35s ease', visibility: app && !closing ? 'hidden' : 'visible' }}>
                       {/* widgets */}
-                      <div className="grid grid-cols-2 gap-[18px]">
+                      <div className={`grid grid-cols-2 gap-[18px] ${M ? 'hidden' : ''}`}>
                         <button type="button" onClick={() => launch('calendar')} className="flex aspect-square flex-col justify-between rounded-[22px] bg-white/15 p-3.5 text-left backdrop-blur-2xl" style={{ boxShadow: 'inset 0 .5px 0 rgba(255,255,255,.3)' }}>
                           <span className="text-[11px] font-semibold uppercase text-[#ff6b5e]">{bigDate.split(',')[0]}</span>
                           <span>
@@ -449,8 +454,8 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
                       </div>
 
                       {/* apps */}
-                      <div className="mt-[22px] grid grid-cols-4 gap-x-[14px] gap-y-[16px]">
-                        {APPS.map((a) => (
+                      <div className={`grid gap-x-[14px] gap-y-[16px] ${M ? 'grid-cols-5' : 'mt-[22px] grid-cols-4'}`}>
+                        {APPS.filter((a) => !M || (a.id !== 'camera' && a.id !== 'photos')).map((a) => (
                           <button key={a.id} type="button" onClick={() => launch(a.id)} className="flex flex-col items-center gap-[5px] transition active:scale-90">
                             <AppIcon id={a.id} size={58} />
                             <span className="text-[11px] font-medium tracking-tight" style={{ textShadow: '0 1px 2px rgba(0,0,0,.4)' }}>{a.label}</span>
@@ -461,14 +466,14 @@ export function Phone({ onChoose, playing, onTogglePlay, cinemaSound = true }: {
                       <div className="flex-1" />
 
                       {/* buscar (iOS 18): abre Safari */}
-                      <button type="button" onClick={() => launch('safari')} className="mx-auto mb-[14px] flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-[5px] text-[12px] font-medium text-white/90 backdrop-blur-xl">
+                      <button type="button" onClick={() => launch('safari')} className={`mx-auto mb-[14px] ${M ? 'hidden' : 'flex'} items-center gap-1.5 rounded-full bg-white/20 px-3 py-[5px] text-[12px] font-medium text-white/90 backdrop-blur-xl`}>
                         <svg width="11" height="11" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#fff" strokeWidth="3" /><path d="m15.5 15.5 5 5" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
                         Buscar
                       </button>
 
                       {/* dock */}
                       <div className="flex justify-between rounded-[32px] bg-white/20 px-[14px] py-[14px] backdrop-blur-2xl" style={{ boxShadow: 'inset 0 .5px 0 rgba(255,255,255,.35)' }}>
-                        {DOCK.map((id) => (
+                        {DOCK.filter((id) => !M || id !== 'safari').map((id) => (
                           <button key={id} type="button" onClick={() => launch(id)} title={id === 'safari' ? 'Safari: navegador que sale en la pantalla del cine' : undefined} className="transition active:scale-90">
                             <AppIcon id={id} size={58} />
                           </button>

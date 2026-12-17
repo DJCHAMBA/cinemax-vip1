@@ -101,7 +101,7 @@ export function VideoSourceModal({
       }}
     >
       <div
-        className={`w-full ${tab === 'archive' || tab === 'captura' ? 'max-w-3xl' : 'max-w-2xl'} rounded-2xl border border-white/15 bg-[#070E20] p-5 shadow-2xl`}
+        className={`cmx-sheet w-full ${tab === 'archive' || tab === 'captura' ? 'max-w-3xl' : 'max-w-2xl'} rounded-2xl border border-white/15 bg-[#070E20] p-5 shadow-2xl`}
       >
         <div className="flex items-center justify-between">
           <h2 className="font-display text-base font-bold text-white">

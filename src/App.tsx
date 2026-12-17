@@ -145,7 +145,7 @@ export default function App() {
   const [qualityPreset, setQualityPreset] = useState<QualityPreset>('fast');
   const [gameMode, setGameMode] = useState<GameMode>('cinema');
   const [selectedSnack, setSelectedSnack] = useState<SnackType>('popcorn');
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  const [dockCollapsed, setDockCollapsed] = useState(IS_MOBILE);
   const [hoverInfo, setHoverInfo] = useState<string | null>(null);
   const [contextLost, setContextLost] = useState(false);
 
@@ -678,7 +678,7 @@ export default function App() {
     <main className="relative h-screen w-screen overflow-hidden bg-[#060B19]">
       {entered && <Phone onChoose={handleSelectVideoSource} onStop={() => handleSelectVideoSource({ kind: 'tv', url: '', label: 'Pantalla de espera' })} progress={videoProgress} playing={isPlaying} onTogglePlay={handleTogglePlay} onSeek={handleSeek} cinemaSound={cinemaSound} />}
       {entered && !IS_MOBILE && <Navegador />}
-      {entered && IS_MOBILE && showUi && <MobileControls />}
+      {entered && IS_MOBILE && showUi && !showSourceModal && (inLobby || dockCollapsed) && <MobileControls />}
       {openSalas.map((n) => {
         const isActive = activeSala === n;
         const sala = salas.find((s) => s.numero === n);
@@ -809,19 +809,28 @@ export default function App() {
       )}
 
       {entered && !inLobby && showUi && (
-        <div className="absolute left-4 top-20 z-20 flex items-center gap-2">
+        <div className={`absolute z-20 flex items-center gap-2 ${IS_MOBILE ? 'left-2 top-2' : 'left-4 top-20'}`}>
+          {IS_MOBILE && (location === 1 || location === VR_SALA) && (
+            <button
+              type="button"
+              onClick={() => setShowSourceModal(true)}
+              className="pointer-events-auto flex items-center gap-1.5 rounded-lg bg-[#F5B700] px-3 py-2 text-xs font-bold text-[#060B19] shadow-xl"
+            >
+              Cambiar video
+            </button>
+          )}
           <button
             type="button"
             onClick={() => goToLocation('lobby')}
             className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070E20]/90 px-3 py-2 text-xs font-semibold text-slate-100 shadow-xl transition-colors hover:border-[#F5B700]/60 hover:text-[#F5B700] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Salir al lobby (Esc)
+            {IS_MOBILE ? 'Lobby' : 'Salir al lobby (Esc)'}
           </button>
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070E20]/90 px-3 py-2 text-xs font-semibold text-slate-100 shadow-xl transition-colors hover:border-[#F5B700]/60 hover:text-[#F5B700] cursor-pointer"
+            className={`pointer-events-auto ${IS_MOBILE ? 'hidden' : 'flex'} items-center gap-1.5 rounded-lg border border-white/15 bg-[#070E20]/90 px-3 py-2 text-xs font-semibold text-slate-100 shadow-xl transition-colors hover:border-[#F5B700]/60 hover:text-[#F5B700] cursor-pointer`}
           >
             {fullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
             {fullscreen ? 'Salir de pantalla completa (F11)' : 'Pantalla completa (F11)'}
@@ -832,14 +841,14 @@ export default function App() {
             className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#070E20]/90 px-3 py-2 text-xs font-semibold text-slate-100 shadow-xl transition-colors hover:border-[#F5B700]/60 hover:text-[#F5B700] cursor-pointer"
           >
             <EyeOff className="h-3.5 w-3.5" />
-            Ocultar botones (O)
+            {IS_MOBILE ? 'Ocultar' : 'Ocultar botones (O)'}
           </button>
         </div>
       )}
 
       {entered && showUi && !playMode && (
-        <div className={inLobby ? 'absolute right-[21.5rem] top-0' : 'absolute right-0 top-14'}>
-          <OnlinePanel myLoc={location === 'lobby' ? 'lobby' : String(location)} />
+        <div className={IS_MOBILE ? (inLobby ? 'absolute left-2 top-[6.4rem]' : 'absolute right-0 top-[-0.5rem]') : inLobby ? 'absolute right-[21.5rem] top-0' : 'absolute right-0 top-14'}>
+          <OnlinePanel myLoc={location === 'lobby' ? 'lobby' : String(location)} alignLeft={IS_MOBILE && inLobby} />
         </div>
       )}
 
@@ -851,7 +860,7 @@ export default function App() {
           className="absolute left-3 top-3 z-30 flex items-center gap-1.5 rounded-lg bg-black/40 px-2.5 py-1.5 text-[11px] text-white/50 opacity-40 transition-opacity hover:opacity-100 hover:text-white cursor-pointer"
         >
           <Eye className="h-3.5 w-3.5" />
-          Mostrar botones (O)
+          {IS_MOBILE ? 'Mostrar botones' : 'Mostrar botones (O)'}
         </button>
       )}
 

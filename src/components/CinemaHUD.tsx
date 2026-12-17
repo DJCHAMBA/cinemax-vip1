@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { musicPlayer, type MusicState } from '../audio/musicPlayer';
+import { IS_MOBILE } from '../mobile';
 import {
   Check,
   ChevronDown,
@@ -210,7 +211,7 @@ export function CinemaHUD({
   };
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-10 flex flex-col justify-between p-4 sm:p-5">
+    <div className={`pointer-events-none fixed inset-0 z-10 flex flex-col justify-between ${IS_MOBILE ? 'p-2' : 'p-4 sm:p-5'}`}>
       {contextLost && (
         <div className="pointer-events-auto mx-auto rounded-lg border border-amber-400/40 bg-[#0A1329]/95 px-4 py-2 text-sm text-amber-200">
           Restaurando vista 3D de la sala...
@@ -227,9 +228,9 @@ export function CinemaHUD({
 
       {/* Top Minimal Bar */}
       <header className="flex items-start justify-between gap-4">
-        <div className="pointer-events-auto rounded-xl border border-white/10 bg-[#070E20]/90 px-4 py-2.5 shadow-lg">
+        <div className={`pointer-events-auto rounded-xl border border-white/10 bg-[#070E20]/90 shadow-lg ${IS_MOBILE ? (entered ? 'hidden' : 'px-3 py-1.5') : 'px-4 py-2.5'}`}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-display text-lg font-bold tracking-tight text-[#F8F7F4] whitespace-nowrap shrink-0">
+            <span className={`font-display font-bold tracking-tight text-[#F8F7F4] whitespace-nowrap shrink-0 ${IS_MOBILE ? 'text-sm' : 'text-lg'}`}>
               CinéMax VIP
             </span>
             <span className="text-xs text-slate-400 whitespace-nowrap" aria-hidden="true">
@@ -241,10 +242,12 @@ export function CinemaHUD({
             <span className="text-xs text-slate-400 whitespace-nowrap" aria-hidden="true">
               ·
             </span>
-            <span className="text-xs text-slate-300 whitespace-nowrap">
-              {streamLabel}
-            </span>
-            {entered && (
+            {!IS_MOBILE && (
+              <span className="text-xs text-slate-300 whitespace-nowrap">
+                {streamLabel}
+              </span>
+            )}
+            {entered && !IS_MOBILE && (
               <>
                 <span className="text-xs text-slate-500" aria-hidden="true">
                   ·
@@ -286,7 +289,7 @@ export function CinemaHUD({
         </div>
 
         {/* Top-Right Compact Actions + Direct ZIP & Install PC */}
-        <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+        <div className={`pointer-events-auto flex items-center gap-2 shrink-0 ${IS_MOBILE ? 'ml-auto mr-24' : ''}`}>
 
 
           {entered && isMuted && (
@@ -303,8 +306,40 @@ export function CinemaHUD({
         </div>
       </header>
 
+      {/* Bienvenida en el celular: horizontal y compacta */}
+      {!entered && IS_MOBILE && (
+        <div className="cmx-sheet pointer-events-auto mx-auto my-auto flex w-full max-w-[min(720px,96vw)] items-stretch gap-4 rounded-2xl border border-white/15 bg-[#070E20]/95 p-4 shadow-2xl">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#F5B700]">
+              <Ticket className="h-3.5 w-3.5" />
+              <span>Boleto de acceso</span>
+            </div>
+            <h1 className="font-display mt-1 text-2xl font-bold leading-tight tracking-tight text-[#F8F7F4]">Bienvenido a CinéMax VIP</h1>
+            <p className="mt-1 text-xs leading-snug text-slate-300">
+              Entra al complejo y elige tu sala. Para ver lo de tu PC (salas, música, TV), conéctate en <b>Online</b>.
+            </p>
+            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] leading-snug text-slate-300">
+              <div><b className="text-white">Mirar:</b> arrastra el dedo</div>
+              <div><b className="text-white">Caminar:</b> palanca de la izquierda</div>
+              <div><b className="text-white">Entrar a una sala:</b> toca la puerta</div>
+              <div><b className="text-white">Cambiar video:</b> botón "Cambiar video"</div>
+              <div><b className="text-white">Butaca:</b> toca un asiento libre</div>
+              <div><b className="text-white">Regresar:</b> botón atrás del celular</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onEnterTheater}
+            className="flex w-36 shrink-0 flex-col items-center justify-center gap-2 rounded-xl bg-[#F5B700] px-3 text-sm font-bold text-[#060B19] active:scale-[0.97]"
+          >
+            <Play className="h-7 w-7 fill-current" />
+            <span>Entrar al Cine</span>
+          </button>
+        </div>
+      )}
+
       {/* Taquilla Entry Ticket Screen */}
-      {!entered && (
+      {!entered && !IS_MOBILE && (
         <div className="pointer-events-auto mx-auto my-auto w-full max-w-md rounded-2xl border border-white/15 bg-[#070E20]/95 p-6 sm:p-8 shadow-2xl">
           <div className="flex items-center gap-2 text-xs font-medium text-[#F5B700]">
             <Ticket className="h-4 w-4" />
@@ -408,18 +443,18 @@ export function CinemaHUD({
               {dockCollapsed ? (
                 <>
                   <ChevronUp className="h-3.5 w-3.5" />
-                  <span>Mostrar controles (H)</span>
+                  <span>{IS_MOBILE ? 'Controles' : 'Mostrar controles (H)'}</span>
                 </>
               ) : (
                 <>
                   <ChevronDown className="h-3.5 w-3.5" />
-                  <span>Ocultar controles (H)</span>
+                  <span>{IS_MOBILE ? 'Ocultar' : 'Ocultar controles (H)'}</span>
                 </>
               )}
             </button>
 
             <div
-              className={`w-[min(980px,95vw)] rounded-2xl border border-white/12 bg-[#070E20]/94 p-2.5 shadow-2xl transition-transform duration-200 ease-out ${
+              className={`${IS_MOBILE ? 'cmx-sheet w-[98vw] max-h-[62dvh]' : 'w-[min(980px,95vw)]'} rounded-2xl border border-white/12 bg-[#070E20]/94 p-2.5 shadow-2xl transition-transform duration-200 ease-out ${
                 dockCollapsed
                   ? 'translate-y-[120%] pointer-events-none opacity-0 h-0 p-0 overflow-hidden border-0'
                   : 'translate-y-0 opacity-100'
@@ -692,7 +727,7 @@ export function CinemaHUD({
       {/* Custom M3U8 Stream Modal */}
       {showUrlModal && (
         <div className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#070E20] p-5 shadow-2xl">
+          <div className="cmx-sheet w-full max-w-md rounded-2xl border border-white/15 bg-[#070E20] p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-base font-bold text-white">
                 Cambiar Señal en Pantalla
@@ -744,7 +779,7 @@ export function CinemaHUD({
       {/* PC Installer Modal (Fallback when browser defers native prompt / iframe) */}
       {showInstallModal && (
         <div className="pointer-events-auto fixed inset-0 z-30 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#070E20] p-6 shadow-2xl">
+          <div className="cmx-sheet w-full max-w-md rounded-2xl border border-white/15 bg-[#070E20] p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-bold text-white">
                 Instalar CinéMax VIP en tu PC

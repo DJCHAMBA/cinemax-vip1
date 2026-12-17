@@ -35,6 +35,8 @@ export function MobileControls() {
     if (dy > dead) want.add('KeyS');
     if (dx < -dead) want.add('KeyA');
     if (dx > dead) want.add('KeyD');
+    // palanca hasta el borde = correr
+    if (Math.hypot(dx, dy) > R * 0.9) want.add('ShiftLeft');
     setKeys(want);
   };
   const end = () => {
@@ -61,7 +63,7 @@ export function MobileControls() {
           className="pointer-events-none absolute left-1/2 top-1/2 h-14 w-14 rounded-full border border-white/40 bg-white/30 shadow-lg"
           style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
         />
-        <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] text-white/60">Caminar</span>
+        <span className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] text-white/60">Caminar · al borde = correr</span>
       </div>
       <button
         type="button"
